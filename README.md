@@ -1,24 +1,4 @@
 # Pay Period — setup
-
-Four files. They must stay together in the same folder: `index.html`, `sw.js`, `manifest.webmanifest`, `icon.png`.
-
-## Put it online (once, ~5 minutes)
-
-Offline mode needs an HTTPS address. Both options below are free and permanent.
-
-### Netlify Drop — fastest, no account needed to start
-1. Go to **app.netlify.com/drop** on a computer.
-2. Drag the folder containing all four files onto the page.
-3. You get a URL like `https://something-random.netlify.app`. That's your app.
-4. Make a free account when prompted so the site doesn't expire.
-
-### GitHub Pages — free, and you own the repo
-1. On GitHub, tap **+** then **New repository**. Name it `pay-period`, set it to **Public** (free Pages needs that; the app holds no data, yours stays on your phone), turn on **Add a README**, and create it.
-2. Upload the five files (`index.html`, `sw.js`, `manifest.webmanifest`, `icon.png`, `README.md`) to the root: **Add file → Upload files**, then **Commit changes**.
-3. **Settings → Pages**. Under "Build and deployment" set **Source** to **Deploy from a branch**, pick `main` and `/ (root)`, then Save.
-4. Live at `https://yourusername.github.io/pay-period/` within about 10 minutes of each push.
-5. Open that URL in Safari and **Add to Home Screen** again. Your old Netlify copy and this one are separate apps with separate storage, so **Export backup** from the old one first and **Restore backup** in the new one.
-
 ## Install on your iPhone
 1. Open the URL in **Safari** (not Chrome — only Safari can install to the home screen on iOS).
 2. Tap the Share button, then **Add to Home Screen**.
