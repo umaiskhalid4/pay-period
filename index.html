@@ -258,6 +258,7 @@ details summary{cursor:pointer;font-family:var(--mono);font-size:11px;letter-spa
       <div class="row" style="margin-top:7px"><span class="sub">Spent so far</span><span class="num" id="sSpent">$0</span></div>
       <div class="row" style="margin-top:7px"><span class="sub">Paid back to me</span><span class="num pos" id="sReimb">$0</span></div>
       <div class="row" style="margin-top:7px"><span class="sub">Bills still to come</span><span class="num" id="sBills">$0</span></div>
+      <div class="row" style="margin-top:7px"><span class="sub" id="sSaveLbl">Savings set aside</span><span class="num" id="sSave">$0</span></div>
       <div class="row" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
         <span style="font-weight:600">Net position</span><span class="num" id="sNet" style="font-size:19px">$0</span>
       </div>
@@ -448,7 +449,9 @@ Jul 12   ESSO   14.43"></textarea>
       <div class="row" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line)">
         <span style="font-weight:600">Budgeted</span><span class="num" id="budTotal">$0</span>
       </div>
-      <div class="row" style="margin-top:6px"><span class="sub">Against expected pay</span><span class="num" id="budVsPay">$0</span></div>
+      <div class="row" style="margin-top:6px"><span class="sub">Expected pay</span><span class="num" id="budPay">$0</span></div>
+      <div class="row" style="margin-top:6px"><span class="sub">Savings goal</span><span class="num" id="budSave">$0</span></div>
+      <div class="row" style="margin-top:6px"><span class="sub">Left after budgets and savings</span><span class="num" id="budVsPay">$0</span></div>
       <div class="note" id="budNote"></div>
     </div>
 
@@ -1124,6 +1127,9 @@ function renderInner(){
   $('#sSpent').textContent=money(spent);
   $('#sReimb').textContent=money(back)+(fronted>back?` of ${money(fronted)}`:'');
   $('#sBills').textContent=money(billsDue);
+  $('#sSave').textContent=money(hold+savedThis);
+  $('#sSaveLbl').textContent = savedThis>0 && hold>0 ? `Savings (${money0(savedThis)} banked, ${money0(hold)} held)`
+    : savedThis>0 ? 'Savings banked' : 'Savings held back';
   $('#sNet').textContent=money0(left);
   $('#sNet').className='num '+(left<0?'neg':'pos');
 
@@ -1496,13 +1502,17 @@ function renderFixed(){
 function updBudTotals(){
   let tot=0; $$('.cBud').forEach(i=>tot+=num(i.value));
   if(!$$('.cBud').length) tot=S.cats.reduce((a,c)=>a+num(c.budget),0);
-  const pay=expectedNet().amt, gap=pay-tot;
+  const pay=expectedNet().amt;
+  const goalIn=$('#goalPer'), save=Math.max(0,num(goalIn&&goalIn.value!==''?goalIn.value:S.goal.perMonth));
+  const gap=pay-save-tot;
   $('#budTotal').textContent=money(tot);
+  $('#budPay').textContent=money(pay);
+  $('#budSave').textContent=save>0?'\u2212'+money(save):money(0);
   $('#budVsPay').textContent=money(gap);
   $('#budVsPay').className='num '+(gap<0?'neg':'pos');
   $('#budNote').textContent = gap<0
-    ? `Your budget is ${money(-gap)} more than this month's income. Trim somewhere, or you're running on savings.`
-    : `${money(gap)} unspoken for — cushion or savings.`;
+    ? `Your budgets are ${money(-gap)} more than you can spend once ${save>0?'savings come out':'this month\'s pay is in'}. Trim a category${save>0?', or you will miss your savings goal':''}.`
+    : `${money(gap)} unassigned, on top of your savings goal. A cushion for surprises.`;
 }
 
 /* ============================================================
@@ -1795,6 +1805,7 @@ $('#goalPer').oninput=()=>{
   $('#goalCalc').textContent = v>0
     ? `${money(v)} a month is ${money(v*12)} a year. Bank both three-cheque months on top and it is roughly ${money(v*12+calcPay(S.hours).net*2)}.`
     : 'Set an amount to start.';
+  updBudTotals();
 };
 
 /* --- import --- */
@@ -1899,7 +1910,7 @@ $('#ruleList').onclick=async e=>{
 };
 
 /* --- build / update --- */
-const BUILD='v13.1 · monthly';
+const BUILD='v13.2 · monthly';
 $('#btnUpdate').onclick=async()=>{
   toast('Checking…');
   try{

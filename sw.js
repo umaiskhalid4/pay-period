@@ -1,4 +1,4 @@
-const VERSION = 'v13.1';
+const VERSION = 'v13.2';
 const CACHE = 'payperiod-' + VERSION;
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.png'];
 
